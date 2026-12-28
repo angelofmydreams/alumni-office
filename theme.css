@@ -245,3 +245,9 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outlin
     #loginPage .login-card { background: transparent; border: 0; padding: 28px 28px 36px; }
     #loginPage .login-card::before { inset: -6px 0 auto; height: 6px; background: linear-gradient(90deg, var(--primary) 62%, #fbb500 62%); }
 }
+
+/* GRADPAD text on small screens, where the large left panel is hidden */
+.login-wordmark { display: none; }
+@media (max-width: 800px) {
+    #loginPage .login-wordmark { display: block; width: min(72%, 260px); height: auto; margin: 0 auto 18px; mix-blend-mode: multiply; }
+}
