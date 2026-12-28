@@ -15,9 +15,12 @@
         home.querySelector(".new-documents:not(.returned)")?.remove();
         const fresh = incoming().filter(d => !seen().includes(d.id + (d.revision || "")) && d.status !== "Returned");
         if (!fresh.length) return;
-        const box = node(`<details class="new-documents"><summary>${fresh.length} new document${fresh.length > 1 ? "s" : ""}</summary>
+        const box = node(`<details class="new-documents" open><summary><span class="new-count">${fresh.length}</span>
+            <span><strong>New document${fresh.length > 1 ? "s" : ""}</strong><small>Waiting for your review</small></span></summary>
             ${fresh.map(d => `<button type="button" class="update-row" data-doc="${esc(d.id)}">
-                <strong>${esc(d.documentName)}</strong><small>${esc(d.submittedBy)}, ${esc(formatDate(d.dateSubmitted))}</small></button>`).join("")}</details>`);
+                <i class="fa-solid fa-file-lines" aria-hidden="true"></i>
+                <span><strong>${esc(d.documentName)}</strong><small>${esc(d.submittedBy)}, ${esc(formatDate(d.dateSubmitted))}</small></span>
+                <em>Open</em></button>`).join("")}</details>`);
         box.addEventListener("click", event => {
             const id = event.target.closest("[data-doc]")?.dataset.doc;
             if (!id) return;
@@ -38,7 +41,7 @@
         const { data, error } = await db.from("announcements").select("*").order("created_at", { ascending: false }).limit(20);
         if (error) return void (list.innerHTML = `<p>${esc(error.message)}</p>`);
         list.innerHTML = !data.length ? `<p class="empty-note">No announcements yet.</p>`
-            : data.map(a => `<article class="announcement">
+            : data.map(a => `<article class="announcement${Date.now() - new Date(a.created_at) < 7 * 86400000 ? " fresh" : ""}">
                 <header><strong>${esc(a.title)}</strong>
                 <small>${esc(a.author_name)} to ${esc(a.delivery_unit || "all alumni")}, ${esc(formatDate(a.created_at))}</small></header>
                 <p>${esc(a.body)}</p>
