@@ -215,3 +215,35 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outlin
 .report-filters label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; }
 .report-filters select { padding: 8px; }
 .privacy { max-height: 90vh; overflow-y: auto; } .privacy h4 { margin: 10px 0 2px; } .backup-button { margin-bottom: 14px; } #loginForm .link-button { margin-right: 16px; }
+
+/* GradPad login design */
+#loginPage:not(.hidden) { background: #fff; }
+#loginPage:not(.hidden)::before { content: ""; flex: 1; background: url("images/gradpad-logo.png") center / min(84%, 620px) no-repeat; }
+#loginPage .login-card { background: linear-gradient(180deg, #fbf5ee, #fff 55%); border-left: 1px solid #eadfce; border-top: 6px solid var(--primary); position: relative; }
+#loginPage .login-card::before { content: ""; position: absolute; inset: 0 0 auto; height: 4px; background: #fbb500; }
+#loginPage h1 { font-size: 30px; line-height: 1.2; }
+#loginPage .form-group input { border-radius: 10px; padding-top: 12px; padding-bottom: 12px; padding-left: 14px; background: #fff; transition: border-color .2s, box-shadow .2s; }
+#loginPage .form-group input:focus { border-color: var(--primary); box-shadow: 0 0 0 4px #700b1022; }
+#loginPage .login-btn, #loginPage .btn { border-radius: 10px; min-height: 48px; }
+#loginPage .login-btn { background: linear-gradient(135deg, #8d1218, var(--primary-dark)); }
+#openOfficeSurveyForm.btn { background: #fff; }
+
+/* Button press and hover. Uses `scale` so buttons positioned with transform stay in place. */
+@media (prefers-reduced-motion: no-preference) {
+    button, .btn, .login-btn, .sidebar-link { transition: scale .15s ease, filter .2s ease, box-shadow .2s ease, background-color .2s ease, border-color .2s ease; }
+    button:not(:disabled):active, .btn:not(:disabled):active, .login-btn:not(:disabled):active, .sidebar-link:active { scale: .97; transform: none; }
+    #toggleLoginPassword:active { transform: translateY(-50%); }
+}
+@media (hover: hover) {
+    #loginPage .login-btn:hover, #loginPage .btn:hover { filter: brightness(1.06); box-shadow: 0 4px 12px #700b1026; }
+}
+
+@media (max-width: 800px) {
+    #loginPage:not(.hidden) { background: linear-gradient(180deg, #fbf5ee, #fff 45%); border-top: 6px solid var(--primary); }
+    #loginPage:not(.hidden)::before { display: none; }
+    #loginPage .login-card { background: transparent; border: 0; padding: 28px 28px 36px; }
+    #loginPage .login-card::before { inset: -6px 0 auto; height: 6px; background: linear-gradient(90deg, var(--primary) 62%, #fbb500 62%); }
+    #loginPage .login-logo { display: flex; width: min(100%, 360px); height: auto; margin: 0 auto 28px; }
+    #loginPage .login-logo-image { height: auto; mix-blend-mode: multiply; }
+    #loginPage h1, #loginPage .subtitle { text-align: center; }
+}
