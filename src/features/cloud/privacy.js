@@ -1,8 +1,8 @@
 /* Privacy notice (draft for the Data Protection Officer) and the Head's backup download. */
 (function () {
     const db = window.AlumniCloud;
-    const contact = "[Data Protection Officer name and email]";
-    const retention = "[how long records are kept]";
+    const contact = "alumniaffairs.ucn.edu.ph for your concern";
+    const retention = "Kept for the office's records.";
     const notice = [
         ["Who collects your data", "The Alumni Affairs Office of the University of Camarines Norte."],
         ["What we collect", "Name, birth date, sex, contact number, email, address, academic details, proof of graduation, employment information and survey answers."],
