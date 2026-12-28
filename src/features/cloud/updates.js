@@ -15,7 +15,7 @@
         home.querySelector(".new-documents:not(.returned)")?.remove();
         const fresh = incoming().filter(d => !seen().includes(d.id + (d.revision || "")) && d.status !== "Returned");
         if (!fresh.length) return;
-        const box = node(`<details class="new-documents" open><summary><span class="new-count">${fresh.length}</span>
+        const box = node(`<details class="new-documents"><summary><span class="new-count">${fresh.length}</span>
             <span><strong>New document${fresh.length > 1 ? "s" : ""}</strong><small>Waiting for your review</small></span></summary>
             ${fresh.map(d => `<button type="button" class="update-row" data-doc="${esc(d.id)}">
                 <i class="fa-solid fa-file-lines" aria-hidden="true"></i>
@@ -56,6 +56,13 @@
             const image = link.querySelector("img");
             if (image) image.src = signed.data.signedUrl;
         });
+    }
+
+    async function emailAlumni(id) {
+        const { data, error } = await db.functions.invoke("notify-announcement", { body: { id } });
+        if (!error) return showNotification("Announcement Sent", `Emailed to ${data?.sent ?? 0} alumni.`);
+        const detail = await error.context?.json?.().catch(() => null);
+        showNotification("Posted, but Not Emailed", detail?.error || error.message, "error");
     }
 
     function composer(page) {
@@ -115,9 +122,10 @@
                     if (uploaded.error) throw uploaded.error;
                     attachments.push({ path, name: file.name });
                 }
-                const { error } = await db.from("announcements").insert({ title, body, attachments,
-                    author_name: currentUser.name, delivery_unit: head ? null : currentUser.deliveryUnit });
+                const { data: saved, error } = await db.from("announcements").insert({ title, body, attachments,
+                    author_name: currentUser.name, delivery_unit: head ? null : currentUser.deliveryUnit }).select("id").single();
                 if (error) throw error;
+                emailAlumni(saved.id);
                 form.reset();
                 chosen = [];
                 drawChosen();

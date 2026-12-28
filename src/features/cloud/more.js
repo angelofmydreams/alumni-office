@@ -69,9 +69,14 @@
         home.querySelector(".returned")?.remove();
         const returned = documents.filter(d => d.status === "Returned" && d.deliveryUnit === currentUser.deliveryUnit);
         if (!returned.length) return;
-        const box = node(`<details class="new-documents returned" open><summary>${returned.length} returned for compliance</summary></details>`);
+        const box = node(`<details class="new-documents returned"><summary><span class="new-count">${returned.length}</span><span><strong>Returned for compliance</strong><small>Fix and resubmit</small></span></summary></details>`);
         returned.forEach(item => {
-            const row = node(`<form class="returned-row"><strong>${esc(item.documentName)}</strong><span>${esc(item.headReply)}</span>
+            const row = node(`<form class="returned-row"><strong>${esc(item.documentName)}</strong>
+                <dl>${[["Head's remarks", item.headReply], ["Type", item.type], ["Year", item.year], ["Description", item.description],
+                    ["File", item.fileName], ["Submitted by", item.submittedBy], ["Date submitted", item.dateSubmitted && formatDate(item.dateSubmitted)]]
+                    .filter(([, v]) => v).map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
+                <button type="button" class="btn btn-outline btn-sm view-returned">View document</button>
+                <label>Corrected file</label>
                 <input type="file" accept=".pdf,.jpg,.jpeg,.png,.docx,.xlsx" required><button type="submit" class="btn btn-primary btn-sm">Resubmit</button></form>`);
             row.addEventListener("submit", event => {
                 event.preventDefault();
@@ -88,6 +93,7 @@
                 };
                 reader.readAsDataURL(file);
             });
+            row.querySelector(".view-returned").addEventListener("click", () => openDocumentModal(item.id));
             box.append(row);
         });
         home.prepend(box);

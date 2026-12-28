@@ -253,16 +253,16 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outlin
 }
 
 /* New documents notice */
-.new-documents:not(.returned) { max-width: 720px; background: #fff; border: 1px solid var(--border); border-radius: 14px; overflow: hidden; box-shadow: 0 6px 20px #700b1014; }
-.new-documents:not(.returned) summary { display: flex; align-items: center; gap: 12px; padding: 14px 16px; list-style: none; background: linear-gradient(135deg, #8d1218, var(--primary-dark)); color: #fff; }
-.new-documents:not(.returned) summary::-webkit-details-marker { display: none; }
-.new-documents:not(.returned) summary::after { content: ""; margin-left: auto; width: 8px; height: 8px; border: solid #fff; border-width: 0 2px 2px 0; rotate: 45deg; transition: rotate .2s; }
-.new-documents:not(.returned)[open] summary::after { rotate: 225deg; }
+.new-documents { max-width: 720px; background: #fff; border: 1px solid var(--border); border-radius: 14px; overflow: hidden; box-shadow: 0 6px 20px #700b1014; }
+.new-documents summary { display: flex; align-items: center; gap: 12px; padding: 14px 16px; list-style: none; background: linear-gradient(135deg, #8d1218, var(--primary-dark)); color: #fff; }
+.new-documents summary::-webkit-details-marker { display: none; }
+.new-documents summary::after { content: ""; margin-left: auto; width: 8px; height: 8px; border: solid #fff; border-width: 0 2px 2px 0; rotate: 45deg; transition: rotate .2s; }
+.new-documents[open] summary::after { rotate: 225deg; }
 .new-documents summary > span:not(.new-count), .new-documents .update-row > span { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
 .new-documents summary small { font-weight: 400; opacity: .85; }
 .new-count { display: grid; place-items: center; min-width: 36px; height: 36px; border-radius: 50%; background: #fbb500; color: #2b1a00; font-weight: 700; }
-.new-documents:not(.returned) .update-row { align-items: center; justify-content: flex-start; gap: 12px; padding: 12px 16px; }
-.new-documents:not(.returned) .update-row:hover { background: #fbf5ee; }
+.new-documents .update-row { align-items: center; justify-content: flex-start; gap: 12px; padding: 12px 16px; }
+.new-documents .update-row:hover { background: #fbf5ee; }
 .new-documents .update-row i { color: var(--primary); font-size: 18px; }
 .new-documents .update-row em { margin-left: auto; font-style: normal; font-size: 13px; font-weight: 600; color: var(--primary); border: 1px solid var(--primary); border-radius: 999px; padding: 3px 14px; }
 
@@ -309,7 +309,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outlin
 @media (prefers-reduced-motion: no-preference) {
     .forgot-modal { animation: fade .2s ease-out; }
     .forgot-modal section:not([hidden]) { animation: slide-in .3s ease-out; }
-    #alumniAnnouncements .announcement, .new-documents:not(.returned) { animation: rise .35s ease-out; }
+    #alumniAnnouncements .announcement, .new-documents { animation: rise .35s ease-out; }
 }
 @keyframes fade { from { opacity: 0; } }
 @keyframes slide-in { from { opacity: 0; transform: translateX(24px); } }
@@ -387,3 +387,21 @@ tbody tr:hover td { background: #fdf8f1; }
 #alumniRegistrationForm h3 { color: var(--primary); border-bottom: 2px solid #fbb500; padding-bottom: 6px; }
 .public-alumni-page, .public-alumni-shell { background-color: #faf6f1; }
 .announcement-list .announcement { background: #fff; border: 1px solid #eadfce; border-left: 5px solid var(--primary); border-radius: 14px; padding: 14px 16px; margin-bottom: 12px; box-shadow: 0 6px 20px #700b100f; }
+
+/* Sidebar logo */
+.sidebar-brand-icon img { width: 100%; height: 100%; object-fit: contain; }
+.sidebar .sidebar-brand-icon { width: 44px; height: 44px; padding: 0; }
+
+/* Returned documents, same card as new documents */
+.returned-row { padding: 14px 16px; gap: 8px; }
+.returned-row dl { width: 100%; margin: 0; }
+.returned-row dl > div { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 10px; padding: 3px 0; }
+.returned-row dt { color: var(--text-secondary); }
+.returned-row dd { margin: 0; overflow-wrap: anywhere; }
+
+/* Staff monitor submissions; they no longer submit on behalf of alumni */
+.employability-progress-btn, #finalizeEmployabilityBtn { display: none !important; }
+.progress-row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(80px, 2fr) auto; gap: 10px; align-items: center; padding: 6px 0; border-top: 1px solid var(--border); }
+.progress-row progress { width: 100%; accent-color: var(--primary); }
+.report-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+@media (max-width: 600px) { .progress-row, .returned-row dl > div { grid-template-columns: 1fr; gap: 2px; } }

@@ -35,6 +35,7 @@
         const box = document.createElement("div");
         box.className = "file-preview";
         body.prepend(box);
+        if (item.status === "Returned") body.prepend(Object.assign(document.createElement("p"), { className: "file-description form-error", textContent: `Returned for compliance: ${item.headReply}` }));
         if (item.description) body.prepend(Object.assign(document.createElement("p"), { className: "file-description", textContent: item.description }));
 
         const data = item.fileData || item.fileUrl || item.documentUrl || item.url || "";
