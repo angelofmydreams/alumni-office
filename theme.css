@@ -315,3 +315,75 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outlin
 @keyframes slide-in { from { opacity: 0; transform: translateX(24px); } }
 .forgot-modal [hidden] { display: none; }
 #alumniAnnouncements .announcement.fresh:has(img) header { padding-top: 22px; }
+
+/* =========================================================
+   App-wide theme: same maroon, gold and rounded look as the sign-in page
+========================================================= */
+:root { --radius-sm: 10px; --radius-md: 14px; --radius-lg: 16px; }
+.main-content, #app, #alumniRegistrationPage, #alumniAccountPage, #alumniPendingPage:not(.hidden), #officeSurveyFormPage, #publicAlumniFormPage { background-color: #faf6f1; }
+
+/* Cards and panels */
+.card, .form-card, .stat-card, .submission-card, .account-profile-card, .rate-summary-card, .portal-panel, .portal-status, .portal-name, .compose,
+.alumni-account-status-card, .alumni-account-info-card, .alumni-pending-card { border: 1px solid #eadfce; border-radius: 16px; box-shadow: 0 6px 20px #700b100f; }
+.card, .form-card { overflow: hidden; }
+.card-header, .modal-header { background: linear-gradient(120deg, var(--primary-dark), #8d1218); border-bottom: 4px solid #fbb500; }
+.card-header h3, .card-header h2, .card-header p, .card-header .card-header-description, .modal-header h2, .modal-header p, .modal-header .modal-close { color: #fff; }
+.modal-header .modal-close:hover { background: #ffffff26; color: #fff; }
+.card-header .btn-outline { background: #fff; color: var(--primary); border-color: #fff; }
+.stat-card { border-top: 5px solid var(--primary); }
+.stat-card:nth-child(even) { border-top-color: #fbb500; }
+.modal-content, .modal .modal-content { border-radius: 18px; }
+.notification { border-radius: 12px; }
+
+/* Headings */
+.page-heading { border-bottom: 0; }
+.page-heading h2 { color: var(--primary); font-size: 28px; }
+.page-heading h2::after { content: ""; display: block; width: 56px; height: 5px; margin-top: 4px; border-radius: 3px; background: linear-gradient(90deg, var(--primary) 62%, #fbb500 62%); }
+.form-section-heading { border-bottom-color: #eadfce; }
+.form-section-number { background: var(--primary); color: #fff; }
+
+/* Buttons and fields */
+.btn, .login-btn { border-radius: 10px; }
+.btn-sm { border-radius: 8px; }
+.btn-primary { background: linear-gradient(135deg, #8d1218, var(--primary-dark)); border-color: transparent; color: #fff; }
+.btn-outline { background: #fff; border-color: #d9cbb8; }
+.form-group input, .form-group select, .form-group textarea, .form-control, .form-select, .compose input, .compose textarea, .report-filters select { border-radius: 10px; }
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus, .form-control:focus, .form-select:focus, .compose input:focus, .compose textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 4px #700b1022; }
+.compose .drop, .file-preview img, .file-preview iframe { border-radius: 12px; }
+
+/* Tables */
+.table-wrapper { border: 1px solid #eadfce; border-radius: 14px; background: #fff; }
+th { background: #f7ece0; color: var(--primary-dark); border-bottom: 2px solid #fbb500; }
+tbody tr:hover td { background: #fdf8f1; }
+.status-pill, .alumni-pending-badge, .badge, .review-count, .verified-tag { border-radius: 999px; }
+
+/* Sidebar and top bar */
+.sidebar { background: linear-gradient(180deg, #8d1218, #3d0508); }
+.sidebar .sidebar-link { width: calc(100% - 16px); margin: 2px 8px; border-radius: 10px; }
+.sidebar .sidebar-link:hover { background: #ffffff1f; }
+.sidebar .sidebar-link.active { background: #fff; box-shadow: inset 4px 0 0 #fbb500; }
+.topbar { border-bottom: 3px solid #fbb500; }
+
+/* Notices, report tabs, choices */
+.review-notice, .unit-indicator, #profileSummary, .new-documents, .form-error { border-radius: 12px; }
+.report-tab, .checkbox-option, .radio-option { border-radius: 10px; }
+.portal-name #portalInitials { border-radius: 50%; }
+.portal-bar { background: linear-gradient(120deg, var(--primary-dark), #8d1218); border-bottom: 4px solid #fbb500; }
+.history-item, .returned-row { border-color: #eadfce; }
+
+/* Motion */
+@media (prefers-reduced-motion: no-preference) {
+    .card, .stat-card, .submission-card, .portal-panel { transition: box-shadow .2s ease, translate .2s ease, border-color .2s ease; }
+    .page-section:not(.hidden) .stat-card { animation: rise .35s ease-out backwards; }
+    .page-section:not(.hidden) .stat-card:nth-child(2) { animation-delay: .06s; }
+    .page-section:not(.hidden) .stat-card:nth-child(3) { animation-delay: .12s; }
+    .page-section:not(.hidden) .stat-card:nth-child(4) { animation-delay: .18s; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .stat-card:hover, .submission-card:hover { translate: 0 -2px; box-shadow: 0 10px 24px #700b101f; }
+}
+
+#alumniRegistrationPage .login-card { border: 1px solid #eadfce; border-top: 6px solid var(--primary); border-radius: 18px; box-shadow: 0 10px 28px #700b1014; }
+#alumniRegistrationForm h3 { color: var(--primary); border-bottom: 2px solid #fbb500; padding-bottom: 6px; }
+.public-alumni-page, .public-alumni-shell { background-color: #faf6f1; }
+.announcement-list .announcement { background: #fff; border: 1px solid #eadfce; border-left: 5px solid var(--primary); border-radius: 14px; padding: 14px 16px; margin-bottom: 12px; box-shadow: 0 6px 20px #700b100f; }
