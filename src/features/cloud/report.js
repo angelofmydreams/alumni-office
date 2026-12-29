@@ -223,6 +223,18 @@
             [["Name", 2.2], ["Program", 2], ["Contact", 2.2], ["Address", 2.2], ["Employment", 1.8]], rows);
     }
 
+    let loaded = null; // the Head's last loaded alumni, for the Monitoring Matrix
+
+    function progress(unit, year) {
+        if (!loaded) return null;
+        const members = loaded.filter(p => p.delivery_unit === unit && (!year || String(p.graduation_year) === String(year)));
+        return { total: members.length, done: members.filter(p => p.report).length, programs: byProgram(members) };
+    }
+
+    async function refreshMatrix() {
+        try { loaded = await load(); populateMonitoringMatrix(); } catch (error) { console.error(error); }
+    }
+
     async function mount(page) {
         page.querySelector(".employment-report")?.remove();
         const head = currentUser.role === "head";
@@ -232,7 +244,7 @@
         head && heading ? heading.after(card) : page.append(card);
         const body = card.querySelector(".card-body");
         let people;
-        try { people = await load(); await loadTotals(); if (head) populateHeadEmployability(); } catch (error) { body.textContent = error.message; return; }
+        try { people = await load(); await loadTotals(); if (head) { loaded = people; populateHeadEmployability(); populateMonitoringMatrix(); } } catch (error) { body.textContent = error.message; return; }
 
         // Programs and batches with a saved total can be chosen even before anyone registers.
         const saved = Object.keys(totals).map(id => id.split("|||")).filter(([unit]) => head || unit === currentUser.deliveryUnit);
@@ -249,8 +261,8 @@
             ${select("status", "Status", [["employed", "Employed"], ["unemployed", "Not employed"], ["none", "Not yet submitted"]], "All")}
             </div><div class="progress-list"></div>
             <div class="report-actions">
-                <button type="button" class="btn btn-primary" data-pdf="summary">Download employability report (PDF)</button>
-                <button type="button" class="btn btn-outline" data-pdf="information">Download alumni information (PDF)</button>
+                <button type="button" class="btn btn-primary" data-pdf="summary"><i class="fa-solid fa-download" aria-hidden="true"></i> Download employability report (PDF)</button>
+                <button type="button" class="btn btn-outline" data-pdf="information"><i class="fa-solid fa-download" aria-hidden="true"></i> Download alumni information (PDF)</button>
             </div>`;
 
         const value = name => card.elements[name]?.value || "";
@@ -263,14 +275,16 @@
             const done = chosen.length - waiting.length;
             body.querySelector(".progress-list").innerHTML = !chosen.length ? "<p>No approved alumni match these filters.</p>"
                 : `<p><strong>${done} of ${chosen.length}</strong> alumni have submitted (${percent(done, chosen.length)}).</p>`
-                + byProgram(chosen).map(g => `<div class="progress-row"><span>${esc(g.program)}</span>
-                    <progress max="${g.alumni}" value="${g.submitted}"></progress><small>${g.submitted}/${g.alumni} submitted, ${g.employed} employed</small></div>`).join("")
+                + (head ? `<button type="button" class="btn btn-outline btn-sm" data-matrix>See progress per program in the Monitoring Matrix</button>`
+                    : `<details><summary>Progress per program</summary>${byProgram(chosen).map(g => `<div class="progress-row"><span>${esc(g.program)}</span>
+                    <progress max="${g.alumni}" value="${g.submitted}"></progress><small>${g.submitted}/${g.alumni} submitted, ${g.employed} employed</small></div>`).join("")}</details>`)
                 + (waiting.length ? `<details><summary>${waiting.length} not yet submitted</summary>${
                     waiting.map(p => `<div>${esc(fullName(p))} <small>${esc(p.program)}, ${esc(p.contact)}</small></div>`).join("")}</details>` : "");
         };
         card.addEventListener("change", draw);
         card.addEventListener("submit", event => event.preventDefault());
         card.addEventListener("click", async event => {
+            if (event.target.closest("[data-matrix]")) return document.querySelector('.sidebar-link[data-page="monitoringMatrix"]').click();
             const type = event.target.closest("[data-pdf]")?.dataset.pdf;
             if (!type) return;
             const f = filters();
@@ -294,9 +308,16 @@
         const id = currentUser.role === "head" ? "headEmployability" : "submitEmployability";
         const page = document.getElementById(id);
         mount(page);
+        // Fresh numbers whenever the Head opens or refreshes the matrix.
+        if (currentUser.role === "head") {
+            document.querySelectorAll('[data-page="monitoringMatrix"], #refreshMonitoring').forEach(el => {
+                el.removeEventListener("click", refreshMatrix);
+                el.addEventListener("click", refreshMatrix);
+            });
+        }
         // Reload the numbers each time the page is opened.
         document.querySelectorAll(`.sidebar-link[data-page="${id}"]`).forEach(link => { link.onclick = () => mount(page); });
     }
 
-    window.AlumniReport = Object.freeze({ staff, saveTotal });
+    window.AlumniReport = Object.freeze({ staff, saveTotal, progress });
 })();

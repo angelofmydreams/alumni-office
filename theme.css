@@ -415,3 +415,8 @@ tbody tr:hover td { background: #fdf8f1; }
 .duration-picker { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .duration-picker label { display: flex; flex-direction: column; gap: 4px; }
 .duration-picker select { width: 100%; padding: 10px; border: 1px solid #a9a59e; border-radius: 10px; background: #fff; }
+
+/* Per program progress inside the Monitoring Matrix */
+.matrix-programs summary { cursor: pointer; color: var(--primary); font-weight: 600; margin-top: 6px; }
+.matrix-program { display: flex; flex-direction: column; gap: 2px; min-width: 220px; padding: 6px 0; border-top: 1px solid var(--border); }
+.matrix-program progress { width: 100%; accent-color: var(--primary); }
