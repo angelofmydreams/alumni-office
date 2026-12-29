@@ -164,6 +164,7 @@
             const left = Math.max(0, Math.ceil((expiresAt - Date.now()) / 1000));
             const wait = Math.max(0, Math.ceil((resendAt - Date.now()) / 1000));
             timer.textContent = left ? `Code expires in ${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}` : "Your code has expired. Request a new one.";
+            if (!left && !timer.classList.contains("expired")) showNotification("Code Expired", "Request a new code to continue.", "error");
             timer.classList.toggle("expired", !left);
             resend.disabled = wait > 0;
             resend.textContent = wait ? `Resend code in ${wait}s` : "Resend code";

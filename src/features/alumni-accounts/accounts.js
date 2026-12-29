@@ -83,8 +83,11 @@
         clearInterval(codeTimer);
         const ends = Date.now() + CODE_SECONDS * 1000;
         const tick = () => {
+            if (!$("codeTimer")) return clearInterval(codeTimer);
             const left = Math.max(0, Math.ceil((ends - Date.now()) / 1000));
             $("codeTimer").textContent = left ? `The code expires in ${left} second${left > 1 ? "s" : ""}.` : "The code has expired. Send a new one.";
+            $("codeTimer").className = `code-timer${left > 10 ? "" : left ? " ending" : " expired"}`;
+            if (!left) showNotification("Code Expired", "Click Send a new code, then enter it right away.", "error");
             $("verifyCode").disabled = !left;
             $("resendCode").classList.toggle("hidden", Boolean(left));
             if (!left) clearInterval(codeTimer);
