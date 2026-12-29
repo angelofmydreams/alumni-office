@@ -238,7 +238,7 @@
         const unique = key => [...new Set(members.map(p => String(p[key])))].sort();
         const options = list => list.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join("");
         const modal = document.createElement("div");
-        modal.className = "modal show active";
+        modal.className = "modal show active matrix-modal-wrap";
         modal.setAttribute("role", "dialog");
         modal.setAttribute("aria-label", "Employability progress");
         modal.innerHTML = `<div class="modal-content matrix-modal"><div class="modal-header"><h2>${esc(unit)}</h2>
@@ -259,17 +259,30 @@
                 const key = group === "program" ? p.program : `Batch ${p.graduation_year}`;
                 groups.set(key, [...(groups.get(key) || []), p]);
             });
+            const sent = chosen.filter(p => p.report);
+            const totals = [["Verified accounts", chosen.length], ["Submitted", sent.length], ["Employed", sent.filter(p => isEmployed(p.report.answers)).length]];
             form.querySelector(".matrix-result").innerHTML = !chosen.length ? "<p>No verified alumni match these filters.</p>"
-                : [...groups].sort((a, b) => a[0].localeCompare(b[0])).map(([name, list]) => {
+                : `<div class="matrix-totals">${totals.map(([label, n]) => `<div><strong>${n}</strong><span>${label}</span></div>`).join("")}</div><div>`
+                + [...groups].sort((a, b) => a[0].localeCompare(b[0])).map(([name, list]) => {
                     const done = list.filter(p => p.report);
                     const employed = done.filter(p => isEmployed(p.report.answers)).length;
-                    return `<div class="progress-row"><span>${esc(name)}</span><progress max="${list.length}" value="${done.length}"></progress>
-                        <small>${done.length}/${list.length} submitted, ${employed} employed</small></div>`;
-                }).join("");
+                    const percent = Math.round(done.length / list.length * 100);
+                    return `<div class="progress-row"><span>${esc(name)}</span>
+                        <div class="progress-bar" role="progressbar" aria-label="${esc(name)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percent}"><i style="width:${percent}%"></i></div>
+                        <small><b>${percent}%</b> · ${done.length}/${list.length} submitted, ${employed} employed</small></div>`;
+                }).join("") + "</div>";
         };
         form.addEventListener("change", draw);
         form.addEventListener("submit", event => event.preventDefault());
-        modal.querySelector(".modal-close").addEventListener("click", () => modal.remove());
+        const onKey = event => { if (event.key === "Escape") close(); };
+        const close = () => {
+            document.removeEventListener("keydown", onKey);
+            modal.classList.add("closing");
+            setTimeout(() => modal.remove(), 180);
+        };
+        modal.querySelector(".modal-close").addEventListener("click", close);
+        modal.addEventListener("click", event => { if (event.target === modal) close(); });
+        document.addEventListener("keydown", onKey);
         document.body.append(modal);
         draw();
     }
