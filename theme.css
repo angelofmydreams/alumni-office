@@ -488,3 +488,16 @@ tbody tr:hover td { background: #fdf8f1; }
 }
 @keyframes code-pulse { 50% { scale: 1.03; } }
 @keyframes code-shake { 20%, 60% { translate: -8px 0; } 40%, 80% { translate: 8px 0; } }
+
+/* Colleges and programs */
+.units-add { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 16px; margin-bottom: 14px; }
+.units-add label { font-weight: 600; }
+.units-add input, .unit-new-program input { flex: 1; min-width: 200px; padding: 9px 12px; border: 1px solid #a9a59e; border-radius: 10px; }
+.unit-card { margin-bottom: 10px; }
+.unit-card summary { display: flex; justify-content: space-between; gap: 12px; padding: 14px 16px; cursor: pointer; color: var(--primary); }
+.unit-card summary span { color: var(--text-secondary); white-space: nowrap; }
+.unit-body { padding: 0 16px 16px; }
+.unit-tools, .unit-new-program { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.unit-body ul { list-style: none; padding: 0; margin: 10px 0; }
+.unit-body li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid #eadfce; }
+.unit-body li span { flex: 1; min-width: 220px; }

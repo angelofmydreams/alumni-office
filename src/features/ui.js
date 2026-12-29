@@ -337,6 +337,7 @@ function updatePageHeader(pageId) {
         announcementsPage: { title: "Announcements", subtitle: "Updates for alumni" },
         activityLogs: { title: "Activity Logs", subtitle: "What happened in the system" },
         coordinatorAccounts: { title: "Coordinators", subtitle: "Manage coordinator accounts" },
+        manageUnits: { title: "Colleges & Programs", subtitle: "Manage the list of programs" },
         accountSettings: { title: "Account Settings", subtitle: "Manage your username and password" }
     };
 

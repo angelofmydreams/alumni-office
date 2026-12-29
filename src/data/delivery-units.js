@@ -105,5 +105,8 @@
     ];
 
     window.AlumniData = window.AlumniData || {};
-    window.AlumniData.deliveryUnits = Object.freeze(deliveryUnits);
+    // The list above is the starting point. The Head's saved list (see units.js) replaces it.
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem("alumniUnits")); } catch (error) { /* keep the defaults */ }
+    window.AlumniData.deliveryUnits = Object.freeze(Array.isArray(saved) && saved.length ? saved : deliveryUnits);
 })();

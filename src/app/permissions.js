@@ -1,5 +1,6 @@
 (function () {
    const headPages = Object.freeze([
+        "manageUnits",
     "headDashboard",
     "monitoringMatrix",
     "headEngagement",

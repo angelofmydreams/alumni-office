@@ -2557,6 +2557,11 @@
                 </button>
 
 
+                <button class="sidebar-link" data-page="manageUnits" type="button">
+                    <i class="fa-solid fa-sitemap"></i>
+                    <span>Colleges &amp; Programs</span>
+                </button>
+
                <button class="sidebar-link" data-page="activityLogs" type="button">
                     <i class="fa-solid fa-list"></i>
                     <span>Activity Logs</span>
@@ -3688,6 +3693,16 @@
                         <thead><tr><th>Name</th><th>Email</th><th>Delivery Unit</th><th>Action</th></tr></thead>
                         <tbody id="coordinatorRows"></tbody>
                     </table></div></div></div>
+                </section>
+
+                <section id="manageUnits" class="page-section hidden">
+                    <div class="page-heading"><div><h2>Colleges &amp; Programs</h2><p>Add or rename colleges and their programs. A new name also applies to existing records.</p></div></div>
+                    <form id="newUnitForm" class="card units-add">
+                        <label for="newUnitName">New college or unit</label>
+                        <input id="newUnitName" maxlength="150" placeholder="College of ... (ABBR)" required>
+                        <button type="submit" class="btn btn-primary">Add college</button>
+                    </form>
+                    <div id="unitList"></div>
                 </section>
 
                 <section id="coordinatorManagement" class="page-section head-page hidden">
@@ -6553,6 +6568,7 @@ Automatically computed based on the total number of graduates
 <script src="src/features/alumni-accounts/accounts.js"></script>
 <script src="src/features/alumni-accounts/extras.js"></script>
 <script src="src/features/cloud/sync.js"></script>
+<script src="src/features/cloud/units.js"></script>
 </body>
 
 </html>
