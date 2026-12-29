@@ -6586,6 +6586,10 @@ function populateSummaryYearOptions() {
 
     }
 
+    // Every batch can be chosen, so graduates can be entered before any alumni answers.
+    const latest = new Date().getFullYear() + 1;
+    const everyYear = Array.from({ length: latest - 1989 }, (_, i) => latest - i);
+
     const years =
         [...new Set(
             alumniEmployabilityRecords
@@ -6609,9 +6613,11 @@ function populateSummaryYearOptions() {
                     b - a
             );
 
+    const choices = [...new Set([...years, ...everyYear])].sort((x, y) => y - x);
+
     populateYearSelect(
         "employabilityYear",
-        years,
+        choices,
         "Select Reporting Year / Batch"
     );
 
