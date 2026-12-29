@@ -34,7 +34,19 @@
     async function loadTotals() {
         const { data, error } = await db.from("office_records").select("*").eq("kind", "graduates");
         const online = Object.fromEntries((error ? [] : data).map(r => [r.id, Number(r.data.total)]));
-        totals = { ...localTotals(), ...online };
+        const local = localTotals();
+        totals = { ...local, ...online };
+        // Totals a coordinator typed before they were shared online are sent now.
+        if (!error && currentUser.role === "coordinator") {
+            const unit = currentUser.deliveryUnit;
+            const missing = Object.entries(local)
+                .filter(([id, total]) => id.startsWith(`${unit}|`) && Number(total) > 0 && !(id in online))
+                .map(([id, total]) => ({ kind: "graduates", id, delivery_unit: unit, data: { total: Number(total) }, updated_at: new Date().toISOString() }));
+            if (missing.length) {
+                const sent = await db.from("office_records").upsert(missing, { onConflict: "kind,id" });
+                if (sent.error) console.error("Graduate totals not shared:", sent.error);
+            }
+        }
         // The form reads this browser's copy.
         localStorage.setItem("alumniProgramGraduateTotals", JSON.stringify(totals));
     }
@@ -207,7 +219,7 @@
         const card = Object.assign(document.createElement("form"), { className: "card employment-report" });
         card.innerHTML = `<div class="card-header"><h3>Employability monitoring</h3></div><div class="card-body"><p>Loading...</p></div>`;
         const heading = page.querySelector(".page-heading");
-        heading ? heading.after(card) : page.prepend(card);
+        head && heading ? heading.after(card) : page.append(card);
         const body = card.querySelector(".card-body");
         let people;
         try { people = await load(); await loadTotals(); } catch (error) { body.textContent = error.message; return; }
