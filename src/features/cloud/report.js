@@ -138,7 +138,7 @@
         setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
-    const items = [["Total Number of Graduates", "graduates"], ["No. of Alumni Responses", "numberGraduates"],
+    const items = [["Total Number of Graduates", "graduates"], ["With Verified Alumni Account", "accounts"], ["No. of Alumni Responses", "numberGraduates"],
         ["Alumni Not Yet Responded", "notResponded"], ["Employed", "employed"], ["Self-Employed", "selfEmployed"],
         ["Further Studies", "furtherStudies"], ["Seeking Employment", "seekingEmployment"],
         ["Not Seeking Employment", "notSeekingEmployment"], ["Employment Related to Degree", "employmentRelatedDegree"],
@@ -150,11 +150,12 @@
         const groups = new Map();
         const add = (unit, program, year) => {
             const key = totalKey(unit, program, year);
-            if (!groups.has(key)) groups.set(key, { key, unit, program, year, records: [] });
+            if (!groups.has(key)) groups.set(key, { key, unit, program, year, records: [], people: [] });
             return groups.get(key);
         };
         people.forEach(p => {
             const group = add(p.delivery_unit, p.program, p.graduation_year);
+            group.people.push(p);
             if (p.report) group.records.push(p.report.answers);
         });
         // A batch with a saved total but no registered alumni still counts.
@@ -165,20 +166,20 @@
                 add(unit, program, year);
             }
         });
-        const finish = (label, records, graduates) => {
+        const finish = (label, records, graduates, people) => {
             const s = tallyEmployability(records);
-            return { label, records, graduates, values: { ...s,
+            return { label, records, graduates, people, values: { ...s, accounts: people.length,
                 graduates: graduates || "Not set",
                 notResponded: graduates ? Math.max(graduates - s.numberGraduates, 0) : "-",
                 rate: graduates && !f.status ? calculateEmployabilityRate(graduates, s.employed + s.selfEmployed).toFixed(2) : "-" } };
         };
         const columns = [...groups.values()]
             .sort((a, b) => a.program.localeCompare(b.program) || a.year - b.year)
-            .map(g => finish(`${g.program}\nBatch ${g.year}`, g.records, totals[g.key] || 0));
+            .map(g => finish(`${g.program}\nBatch ${g.year}`, g.records, totals[g.key] || 0, g.people));
         if (columns.length > 1) {
             const complete = columns.every(c => c.graduates);
             columns.push(finish("TOTAL", columns.flatMap(c => c.records),
-                complete ? columns.reduce((sum, c) => sum + c.graduates, 0) : 0));
+                complete ? columns.reduce((sum, c) => sum + c.graduates, 0) : 0, columns.flatMap(c => c.people)));
         }
         return columns;
     }
@@ -199,6 +200,15 @@
                 });
                 y = doc.lastAutoTable.finalY + 8;
             }
+            const answered = people.filter(p => p.report).sort((a, b) => fullName(a).localeCompare(fullName(b)));
+            if (y > 225) { doc.addPage(); y = 56; }
+            doc.autoTable({
+                head: [["Alumni who answered", "Program", "Batch", "Employment"]],
+                body: answered.length ? answered.map(p => [fullName(p), p.program, p.graduation_year, p.report.answers.employmentStatus || "-"])
+                    : [["No alumni have answered yet.", "", "", ""]],
+                startY: y, theme: "grid", margin: { left: 15, right: 15, top: 56, bottom: 40 },
+                styles: { fontSize: 8, cellPadding: 1.4 }, headStyles: { fillColor: [112, 11, 16], textColor: 255 }
+            });
         });
     }
 
@@ -224,7 +234,9 @@
         let people;
         try { people = await load(); await loadTotals(); } catch (error) { body.textContent = error.message; return; }
 
-        const unique = key => [...new Set(people.map(p => String(p[key])))].sort();
+        // Programs and batches with a saved total can be chosen even before anyone registers.
+        const saved = Object.keys(totals).map(id => id.split("|")).filter(([unit]) => head || unit === currentUser.deliveryUnit);
+        const unique = key => [...new Set([...people.map(p => String(p[key])), ...saved.map(k => k[key === "program" ? 1 : 2])])].sort();
         const select = (name, label, items, all) => `<label>${label}<select name="${name}">${all === null ? "" : `<option value="">${all}</option>`}${
             items.map(i => { const [value, text] = Array.isArray(i) ? i : [i, i]; return `<option value="${esc(value)}">${esc(text)}</option>`; }).join("")}</select></label>`;
         const thisYear = new Date().getFullYear();
@@ -263,7 +275,8 @@
             if (!type) return;
             const f = filters();
             const chosen = filtered(people, f);
-            if (!chosen.length) return showNotification("No Records", "No approved alumni match these filters.", "error");
+            // A batch with a saved total still gets a summary when nobody has registered yet.
+            if (!chosen.length && !(type === "summary" && summaryColumns(chosen, f).length)) return showNotification("No Records", "No approved alumni match these filters.", "error");
             const subtitle = [f.unit || "All Delivery Units", f.program, f.batch && `Graduated ${f.batch}`,
                 (f.year || f.month !== "") && `Reports of ${f.month === "" ? "" : months[f.month]} ${f.year}`.trim(),
                 value("status") && card.elements.status.selectedOptions[0].textContent].filter(Boolean).join(" | ");
