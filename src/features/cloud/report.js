@@ -19,7 +19,7 @@
 
     /* Total graduates per program and batch, kept online so the Head's report matches the coordinator's form. */
     let totals = {};
-    const totalKey = (unit, program, year) => `${unit}|${program}|${year}`; // same key as the form
+    const totalKey = (unit, program, year) => getProgramGraduateTotalKey(unit, program, year); // the form's key
 
     const localTotals = () => getProgramGraduateTotals();
 
@@ -40,7 +40,7 @@
         if (!error && currentUser.role === "coordinator") {
             const unit = currentUser.deliveryUnit;
             const missing = Object.entries(local)
-                .filter(([id, total]) => id.startsWith(`${unit}|`) && Number(total) > 0 && !(id in online))
+                .filter(([id, total]) => id.startsWith(`${unit}|||`) && Number(total) > 0 && !(id in online))
                 .map(([id, total]) => ({ kind: "graduates", id, delivery_unit: unit, data: { total: Number(total) }, updated_at: new Date().toISOString() }));
             if (missing.length) {
                 const sent = await db.from("office_records").upsert(missing, { onConflict: "kind,id" });
@@ -161,7 +161,7 @@
         // A batch with a saved total but no registered alumni still counts.
         const narrowed = f.status || f.year || f.month !== "";
         if (!narrowed) Object.keys(totals).forEach(key => {
-            const [unit, program, year] = key.split("|");
+            const [unit, program, year] = key.split("|||");
             if (totals[key] && (!f.unit || unit === f.unit) && (!f.program || program === f.program) && (!f.batch || year === f.batch)) {
                 add(unit, program, year);
             }
@@ -235,7 +235,7 @@
         try { people = await load(); await loadTotals(); } catch (error) { body.textContent = error.message; return; }
 
         // Programs and batches with a saved total can be chosen even before anyone registers.
-        const saved = Object.keys(totals).map(id => id.split("|")).filter(([unit]) => head || unit === currentUser.deliveryUnit);
+        const saved = Object.keys(totals).map(id => id.split("|||")).filter(([unit]) => head || unit === currentUser.deliveryUnit);
         const unique = key => [...new Set([...people.map(p => String(p[key])), ...saved.map(k => k[key === "program" ? 1 : 2])])].sort();
         const select = (name, label, items, all) => `<label>${label}<select name="${name}">${all === null ? "" : `<option value="">${all}</option>`}${
             items.map(i => { const [value, text] = Array.isArray(i) ? i : [i, i]; return `<option value="${esc(value)}">${esc(text)}</option>`; }).join("")}</select></label>`;
