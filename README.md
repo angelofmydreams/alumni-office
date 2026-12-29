@@ -7,5 +7,5 @@ Run with VS Code Live Server (open index.html). Needs internet.
 - Coordinator accounts are created by the Head (Edge Function `coordinator-accounts`).
 - Engagement submissions and documents are in `office_records` and the `documents` bucket.
 - Survey, employment history and activity logs are in the database.
-- Email notices: Edge Function `notify-alumni` (approvals) and `notify-announcement` (new announcements); secrets GMAIL_USER, GMAIL_APP_PASSWORD.
+- Email notices: Edge Function `notify-alumni` (secrets BREVO_API_KEY, SENDER_EMAIL).
 - Forgot password needs custom SMTP and `{{ .Token }}` in the Reset Password email template.

@@ -16,11 +16,7 @@
         const fresh = incoming().filter(d => !seen().includes(d.id + (d.revision || "")) && d.status !== "Returned");
         if (!fresh.length) return;
         const box = node(`<details class="new-documents"><summary><span class="new-count">${fresh.length}</span>
-<<<<<<< Updated upstream
             <span><strong>New document${fresh.length > 1 ? "s" : ""}</strong><small>Waiting for your review</small></span></summary>
-=======
-            <span><strong>New document${fresh.length > 1 ? "s" : ""}</strong><small>Click to view</small></span></summary>
->>>>>>> Stashed changes
             ${fresh.map(d => `<button type="button" class="update-row" data-doc="${esc(d.id)}">
                 <i class="fa-solid fa-file-lines" aria-hidden="true"></i>
                 <span><strong>${esc(d.documentName)}</strong><small>${esc(d.submittedBy)}, ${esc(formatDate(d.dateSubmitted))}</small></span>
@@ -31,8 +27,6 @@
             AlumniStorage.write(seenKey(), [...seen(), id + (documents.find(d => d.id === id)?.revision || "")]);
             openDocumentModal(id);
             notice(home);
-            const again = home.querySelector(".new-documents:not(.returned)");
-            if (again) again.open = true;
         });
         home.prepend(box);
     }
@@ -66,15 +60,9 @@
 
     async function emailAlumni(id) {
         const { data, error } = await db.functions.invoke("notify-announcement", { body: { id } });
-<<<<<<< Updated upstream
         if (!error) return showNotification("Announcement Sent", `Emailed to ${data?.sent ?? 0} alumni.`);
         const detail = await error.context?.json?.().catch(() => null);
         showNotification("Posted, but Not Emailed", detail?.error || error.message, "error");
-=======
-        if (!error) return showNotification("Announcement Sent", `Emailed to ${data.sent} verified alumni. They can also see it in their accounts.`);
-        const detail = await error.context?.json?.().catch(() => null);
-        showNotification("Posted, Email Not Sent", detail?.error || "The email notice is not set up yet.", "error");
->>>>>>> Stashed changes
     }
 
     function composer(page) {
@@ -142,8 +130,7 @@
                 chosen = [];
                 drawChosen();
                 form.querySelector(".counter").textContent = "0 / 1000";
-                showNotification("Announcement Posted", "Sending the email notice...");
-                emailAlumni(saved.id);
+                showNotification("Announcement Sent", "Approved alumni will see it in their accounts.");
                 reload();
             } catch (error) {
                 if (attachments.length) await files().remove(attachments.map(f => f.path));

@@ -330,7 +330,7 @@ function updatePageHeader(pageId) {
         documentArchive: { title: "Document Archive", subtitle: "Centralized document repository" },
         coordinatorManagement: { title: "Coordinators", subtitle: "Alumni Coordinator accounts" },
         coordinatorHome: { title: "Submission Portal", subtitle: "Annual report submissions" },
-        submitEmployability: { title: "Employability", subtitle: "Alumni responses and reports" },
+        submitEmployability: { title: "Employability Report", subtitle: "Program-level employability submission" },
         submitEngagement: { title: "Alumni Engagement", subtitle: "Program-level engagement submission" },
         submissionHistory: { title: "Submission History", subtitle: "Previously submitted reports" },
         alumniReview: { title: "Alumni Registrations", subtitle: "Review alumni account requests" },
