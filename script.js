@@ -435,18 +435,8 @@ function employabilityCell(progress) {
     if (!progress) return "<small>Loading...</small>";
     if (!progress.total) return "<small>No verified alumni yet</small>";
 
-    const rows = progress.programs.map(item => `
-        <div class="matrix-program">
-            <span>${escapeHTML(item.program)}</span>
-            <progress max="${item.alumni}" value="${item.submitted}"></progress>
-            <small>${item.submitted}/${item.alumni} submitted, ${item.employed} employed</small>
-        </div>`).join("");
-
     return `<span class="status-badge status-partial">Ongoing</span>
-        <small class="program-progress-text">${progress.done} of ${progress.total} alumni submitted</small>
-        <details class="matrix-programs">
-            <summary>Per program (${progress.programs.length})</summary>${rows}
-        </details>`;
+        <small class="program-progress-text">${progress.done} of ${progress.total} alumni submitted</small>`;
 }
 
 
@@ -561,6 +551,8 @@ ${selectedYear
 
 <td>
     ${employabilityCell(progress)}
+
+                        <button type="button" class="btn btn-outline btn-sm matrix-view" data-view-unit="${escapeHTML(unit.name)}">View</button>
 </td>
 
 

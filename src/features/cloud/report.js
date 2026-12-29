@@ -231,6 +231,53 @@
         return { total: members.length, done: members.filter(p => p.report).length, programs: byProgram(members) };
     }
 
+    /* Per-college progress, opened from the Monitoring Matrix. */
+    function viewUnit(unit) {
+        if (!loaded) return showNotification("Please Wait", "The alumni records are still loading.", "error");
+        const members = loaded.filter(p => p.delivery_unit === unit);
+        const unique = key => [...new Set(members.map(p => String(p[key])))].sort();
+        const options = list => list.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join("");
+        const modal = document.createElement("div");
+        modal.className = "modal show active";
+        modal.setAttribute("role", "dialog");
+        modal.setAttribute("aria-label", "Employability progress");
+        modal.innerHTML = `<div class="modal-content matrix-modal"><div class="modal-header"><h2>${esc(unit)}</h2>
+            <button type="button" class="modal-close" aria-label="Close">&times;</button></div>
+            <form class="modal-body"><div class="report-filters">
+                <label>Show by<select name="group"><option value="program">Program</option><option value="graduation_year">Year / batch</option></select></label>
+                <label>Program<select name="program"><option value="">All</option>${options(unique("program"))}</select></label>
+                <label>Year / batch<select name="batch"><option value="">All</option>${options(unique("graduation_year").reverse())}</select></label>
+            </div><div class="matrix-result"></div></form></div>`;
+        const form = modal.querySelector("form");
+        const year = document.getElementById("monitoringYear")?.value || "";
+        if (unique("graduation_year").includes(year)) form.elements.batch.value = year;
+        const draw = () => {
+            const { group, program, batch } = Object.fromEntries(new FormData(form));
+            const chosen = members.filter(p => (!program || p.program === program) && (!batch || String(p.graduation_year) === batch));
+            const groups = new Map();
+            chosen.forEach(p => {
+                const key = group === "program" ? p.program : `Batch ${p.graduation_year}`;
+                groups.set(key, [...(groups.get(key) || []), p]);
+            });
+            form.querySelector(".matrix-result").innerHTML = !chosen.length ? "<p>No verified alumni match these filters.</p>"
+                : [...groups].sort((a, b) => a[0].localeCompare(b[0])).map(([name, list]) => {
+                    const done = list.filter(p => p.report);
+                    const employed = done.filter(p => isEmployed(p.report.answers)).length;
+                    return `<div class="progress-row"><span>${esc(name)}</span><progress max="${list.length}" value="${done.length}"></progress>
+                        <small>${done.length}/${list.length} submitted, ${employed} employed</small></div>`;
+                }).join("");
+        };
+        form.addEventListener("change", draw);
+        form.addEventListener("submit", event => event.preventDefault());
+        modal.querySelector(".modal-close").addEventListener("click", () => modal.remove());
+        document.body.append(modal);
+        draw();
+    }
+    document.addEventListener("click", event => {
+        const button = event.target.closest("[data-view-unit]");
+        if (button) viewUnit(button.dataset.viewUnit);
+    });
+
     async function refreshMatrix() {
         try { loaded = await load(); populateMonitoringMatrix(); } catch (error) { console.error(error); }
     }
@@ -259,7 +306,7 @@
             ${select("year", "Report year", [0, 1, 2, 3, 4].map(n => thisYear - n), "Any")}
             ${select("month", "Report month", months.map((m, i) => [i, m]), "Any")}
             ${select("status", "Status", [["employed", "Employed"], ["unemployed", "Not employed"], ["none", "Not yet submitted"]], "All")}
-            </div><div class="progress-list"></div>
+            </div>
             <div class="report-actions">
                 <button type="button" class="btn btn-primary" data-pdf="summary"><i class="fa-solid fa-download" aria-hidden="true"></i> Download employability report (PDF)</button>
                 <button type="button" class="btn btn-outline" data-pdf="information"><i class="fa-solid fa-download" aria-hidden="true"></i> Download alumni information (PDF)</button>
@@ -269,22 +316,8 @@
         const filters = () => ({ unit: head ? value("unit") : currentUser.deliveryUnit, program: value("program"),
             batch: value("batch"), year: value("year"), month: value("month"), status: value("status") });
 
-        const draw = () => {
-            const chosen = filtered(people, filters());
-            const waiting = chosen.filter(p => !p.report);
-            const done = chosen.length - waiting.length;
-            body.querySelector(".progress-list").innerHTML = !chosen.length ? "<p>No approved alumni match these filters.</p>"
-                : `<p><strong>${done} of ${chosen.length}</strong> alumni have submitted (${percent(done, chosen.length)}).</p>`
-                + (head ? `<button type="button" class="btn btn-outline btn-sm" data-matrix>See progress per program in the Monitoring Matrix</button>`
-                    : `<details><summary>Progress per program</summary>${byProgram(chosen).map(g => `<div class="progress-row"><span>${esc(g.program)}</span>
-                    <progress max="${g.alumni}" value="${g.submitted}"></progress><small>${g.submitted}/${g.alumni} submitted, ${g.employed} employed</small></div>`).join("")}</details>`)
-                + (waiting.length ? `<details><summary>${waiting.length} not yet submitted</summary>${
-                    waiting.map(p => `<div>${esc(fullName(p))} <small>${esc(p.program)}, ${esc(p.contact)}</small></div>`).join("")}</details>` : "");
-        };
-        card.addEventListener("change", draw);
         card.addEventListener("submit", event => event.preventDefault());
         card.addEventListener("click", async event => {
-            if (event.target.closest("[data-matrix]")) return document.querySelector('.sidebar-link[data-page="monitoringMatrix"]').click();
             const type = event.target.closest("[data-pdf]")?.dataset.pdf;
             if (!type) return;
             const f = filters();
@@ -301,7 +334,6 @@
                 showNotification("Report Not Generated", error.message, "error");
             }
         });
-        draw();
     }
 
     function staff() {

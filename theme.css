@@ -420,3 +420,6 @@ tbody tr:hover td { background: #fdf8f1; }
 .matrix-programs summary { cursor: pointer; color: var(--primary); font-weight: 600; margin-top: 6px; }
 .matrix-program { display: flex; flex-direction: column; gap: 2px; min-width: 220px; padding: 6px 0; border-top: 1px solid var(--border); }
 .matrix-program progress { width: 100%; accent-color: var(--primary); }
+
+.matrix-view { display: block; margin-top: 6px; }
+.matrix-modal { width: min(720px, 94vw); max-width: none; max-height: 90vh; overflow-y: auto; }
