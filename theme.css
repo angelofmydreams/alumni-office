@@ -405,3 +405,13 @@ tbody tr:hover td { background: #fdf8f1; }
 .progress-row progress { width: 100%; accent-color: var(--primary); }
 .report-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
 @media (max-width: 600px) { .progress-row, .returned-row dl > div { grid-template-columns: 1fr; gap: 2px; } }
+
+/* Sign up code step and survey duration */
+.code-step { max-width: 420px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; text-align: center; }
+.code-step input { font-size: 26px; text-align: center; letter-spacing: 6px; padding: 12px; border: 2px solid #eadfce; border-radius: 12px; }
+.code-step input:focus { border-color: var(--primary); }
+.code-steps { display: flex; justify-content: center; gap: 18px; font-size: 13px; }
+.code-steps strong { color: var(--primary); border-bottom: 2px solid #fbb500; }
+.duration-picker { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.duration-picker label { display: flex; flex-direction: column; gap: 4px; }
+.duration-picker select { width: 100%; padding: 10px; border: 1px solid #a9a59e; border-radius: 10px; background: #fff; }

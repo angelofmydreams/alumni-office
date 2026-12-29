@@ -6491,6 +6491,8 @@ function saveProgramGraduateTotal() {
 
     updateGraduateResponseSummary();
 
+    window.AlumniReport?.saveTotal(currentUser.deliveryUnit, program, year, totalGraduates);
+
     showNotification(
         "Total Graduates Saved",
         `${program} — ${year}: ${totalGraduates} graduate(s) saved.`,
@@ -6624,156 +6626,45 @@ function getProgramEmployabilitySummary(
     program,
     year
 ) {
-
-    const records =
+    return tallyEmployability(
         alumniEmployabilityRecords.filter(
             record =>
-                record.deliveryUnit ===
-                deliveryUnit &&
-
-                record.program ===
-                program &&
-
-                Number(record.year) ===
-                Number(year)
-        );
-
-    const summary = {
-
-        numberGraduates:
-            records.length,
-
-        employed:
-            0,
-
-        selfEmployed:
-            0,
-
-        furtherStudies:
-            0,
-
-        seekingEmployment:
-            0,
-
-        notSeekingEmployment:
-            0,
-
-        otherEmploymentStatusCount:
-            0,
-
-        employmentRelatedDegree:
-            0,
-
-        publicEmployed:
-            0,
-
-        privateEmployed:
-            0,
-
-        employabilityRate:
-            0
-
-    };
-
-    records.forEach(record => {
-
-        switch (
-        record.employmentStatus
-        ) {
-
-            case "Employed":
-
-                summary.employed += 1;
-
-                if (
-                    record.employmentSector ===
-                    "Public / Government"
-                ) {
-
-                    summary.publicEmployed +=
-                        1;
-
-                }
-
-                if (
-                    record.employmentSector ===
-                    "Private"
-                ) {
-
-                    summary.privateEmployed +=
-                        1;
-
-                }
-
-                break;
-
-            case "Self-Employed":
-
-                summary.selfEmployed +=
-                    1;
-
-                break;
-
-            case "Further Studies":
-
-                summary.furtherStudies +=
-                    1;
-
-                break;
-
-            case "Seeking Employment":
-
-                summary.seekingEmployment +=
-                    1;
-
-                break;
-
-            case "Not Seeking Employment":
-
-                summary.notSeekingEmployment +=
-                    1;
-
-                break;
-
-            case "Others":
-
-                summary.otherEmploymentStatusCount +=
-                    1;
-
-                break;
-
-        }
-
-        if (
-            (
-                record.employmentStatus ===
-                "Employed" ||
-
-                record.employmentStatus ===
-                "Self-Employed"
-            ) &&
-
-            record.employmentRelatedDegree ===
-            "Yes"
-        ) {
-
-            summary.employmentRelatedDegree +=
-                1;
-
-        }
-
-    });
-
-    summary.employabilityRate =
-        calculateEmployabilityRate(
-            summary.numberGraduates,
-            summary.employed +
-            summary.selfEmployed
-        );
-
-    return summary;
-
+                record.deliveryUnit === deliveryUnit &&
+                record.program === program &&
+                Number(record.year) === Number(year)
+        )
+    );
 }
+
+
+/* Used by the Computed Employability Data form and by the PDF report, so both show the same numbers. */
+function tallyEmployability(records) {
+    const summary = {
+        numberGraduates: records.length, employed: 0, selfEmployed: 0, furtherStudies: 0,
+        seekingEmployment: 0, notSeekingEmployment: 0, otherEmploymentStatusCount: 0,
+        employmentRelatedDegree: 0, publicEmployed: 0, privateEmployed: 0, employabilityRate: 0
+    };
+    const columns = {
+        "Employed": "employed", "Self-Employed": "selfEmployed", "Further Studies": "furtherStudies",
+        "Seeking Employment": "seekingEmployment", "Not Seeking Employment": "notSeekingEmployment",
+        "Others": "otherEmploymentStatusCount"
+    };
+    records.forEach(record => {
+        const column = columns[record.employmentStatus];
+        if (column) summary[column] += 1;
+        if (record.employmentStatus === "Employed") {
+            if (record.employmentSector === "Public / Government") summary.publicEmployed += 1;
+            if (record.employmentSector === "Private") summary.privateEmployed += 1;
+        }
+        if ((column === "employed" || column === "selfEmployed") && record.employmentRelatedDegree === "Yes") {
+            summary.employmentRelatedDegree += 1;
+        }
+    });
+    summary.employabilityRate = calculateEmployabilityRate(
+        summary.numberGraduates, summary.employed + summary.selfEmployed);
+    return summary;
+}
+
 
 function getDeliveryUnitEmployabilitySummary(
     deliveryUnit,

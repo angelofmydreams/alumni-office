@@ -68,6 +68,75 @@
             val("regInternationalPostalCode"), val("regInternationalCountry")].filter(Boolean).join(", ") };
     }
 
+    /* Step 2 of sign up: the code sent by email. */
+    const CODE_SECONDS = 30; // keep equal to "Email OTP Expiration" and the resend interval in Supabase
+    let codeTimer = 0;
+
+    function codeError(message) {
+        const box = $("codeError");
+        if (!box) return formError(message);
+        box.textContent = message;
+        box.classList.remove("hidden");
+    }
+
+    function startCountdown() {
+        clearInterval(codeTimer);
+        const ends = Date.now() + CODE_SECONDS * 1000;
+        const tick = () => {
+            const left = Math.max(0, Math.ceil((ends - Date.now()) / 1000));
+            $("codeTimer").textContent = left ? `The code expires in ${left} second${left > 1 ? "s" : ""}.` : "The code has expired. Send a new one.";
+            $("verifyCode").disabled = !left;
+            $("resendCode").classList.toggle("hidden", Boolean(left));
+            if (!left) clearInterval(codeTimer);
+        };
+        tick();
+        codeTimer = setInterval(tick, 250);
+    }
+
+    function closeCodeStep() {
+        clearInterval(codeTimer);
+        $("codeStep")?.remove();
+        $("alumniRegistrationForm").classList.remove("hidden");
+    }
+
+    function showCodeStep(email) {
+        const form = $("alumniRegistrationForm");
+        closeCodeStep();
+        form.classList.add("hidden");
+        form.insertAdjacentHTML("afterend", `<form id="codeStep" class="code-step" novalidate>
+            <p class="code-steps"><span>1. Your details</span><strong>2. Verify email</strong></p>
+            <h3>Enter your one-time code</h3>
+            <p>We sent it to <b></b>.</p>
+            <input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" aria-label="One-time code" required>
+            <p id="codeTimer" role="status"></p>
+            <p id="codeError" class="form-error hidden" role="alert"></p>
+            <button type="submit" id="verifyCode" class="btn btn-primary">Verify and submit</button>
+            <button type="button" id="resendCode" class="btn btn-outline hidden">Send a new code</button>
+            <button type="button" id="backToDetails" class="btn btn-outline">Back</button></form>`);
+        const step = $("codeStep");
+        step.querySelector("b").textContent = email;
+        step.addEventListener("submit", event => {
+            event.preventDefault();
+            const code = step.elements.code.value.trim();
+            if (!code) return codeError("Enter the code.");
+            if ($("verifyCode").disabled || form.dataset.busy) return;
+            $("codeError").classList.add("hidden");
+            form.dataset.code = code;
+            form.requestSubmit();
+        });
+        $("resendCode").addEventListener("click", async () => {
+            const { error } = await db.auth.resend({ type: "signup", email });
+            if (error) return codeError(error.message);
+            $("codeError").classList.add("hidden");
+            step.elements.code.value = "";
+            startCountdown();
+        });
+        $("backToDetails").addEventListener("click", closeCodeStep);
+        startCountdown();
+        step.elements.code.focus();
+        step.scrollIntoView({ block: "center" });
+    }
+
     async function register(event) {
         event.preventDefault();
         const form = event.currentTarget;
@@ -94,20 +163,23 @@
         try {
             let userId = editing?.id;
             if (!editing) {
-                const code = $("regCode")?.value.trim();
+                const code = form.dataset.code;
+                delete form.dataset.code;
                 let result = code ? await db.auth.verifyOtp({ email, token: code, type: "signup" })
                     : await db.auth.signUp({ email, password });
                 if (!code && (result.error || !result.data.session)) {
                     const signedIn = await db.auth.signInWithPassword({ email, password });
                     if (!signedIn.error) result = signedIn;
                 }
-                if (result.error) return formError(result.error.message, "regEmail");
-                if (!result.data.session) {
-                    if (!$("regCode")) $("registrationError").insertAdjacentHTML("beforebegin",
-                        '<div class="form-group"><label for="regCode">Code sent to your email</label><input id="regCode" inputmode="numeric" autocomplete="one-time-code"></div>');
-                    return formError("Enter the code we emailed you, then submit again.", "regCode");
+                if (result.error) {
+                    if (code) return codeError(result.error.message);
+                    return formError(result.error.message, "regEmail");
                 }
-                $("regCode")?.closest(".form-group").remove();
+                if (!result.data.session) {
+                    if (result.data.user?.identities?.length === 0) return formError("This email already has an account. Sign in instead.", "regEmail");
+                    return showCodeStep(email);
+                }
+                closeCodeStep();
                 userId = result.data.user.id;
                 if (must(await db.from("alumni").select("user_id").eq("user_id", userId)).length) {
                     await db.auth.signOut();
@@ -161,7 +233,8 @@
         });
         $("regEmail").readOnly = on;
         $("resubmitNote").classList.toggle("hidden", !on);
-        document.querySelector("#alumniRegistrationForm [type=submit]").textContent = on ? "Resubmit request" : "Submit registration";
+        closeCodeStep();
+        document.querySelector("#alumniRegistrationForm [type=submit]").textContent = on ? "Resubmit request" : "Next: verify email";
     }
 
     function stopEditing() {

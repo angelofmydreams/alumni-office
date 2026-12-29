@@ -17,6 +17,28 @@
         }
     }
 
+    /* Total graduates per program and batch, kept online so the Head's report matches the coordinator's form. */
+    let totals = {};
+    const totalKey = (unit, program, year) => `${unit}|${program}|${year}`; // same key as the form
+
+    const localTotals = () => getProgramGraduateTotals();
+
+    async function saveTotal(unit, program, year, total) {
+        const id = totalKey(unit, program, year);
+        totals[id] = total;
+        const row = { kind: "graduates", id, delivery_unit: unit, data: { total }, updated_at: new Date().toISOString() };
+        const { error } = await db.from("office_records").upsert(row, { onConflict: "kind,id" });
+        if (error) showNotification("Saved on This Computer Only", "The Head will not see this total yet. The database needs one update.", "error");
+    }
+
+    async function loadTotals() {
+        const { data, error } = await db.from("office_records").select("*").eq("kind", "graduates");
+        const online = Object.fromEntries((error ? [] : data).map(r => [r.id, Number(r.data.total)]));
+        totals = { ...localTotals(), ...online };
+        // The form reads this browser's copy.
+        localStorage.setItem("alumniProgramGraduateTotals", JSON.stringify(totals));
+    }
+
     // The access rules give a coordinator only their own Delivery Unit.
     async function load() {
         const [alumni, reports] = await Promise.all([allRows("alumni"), allRows("employability_reports")]);
@@ -62,8 +84,9 @@
     const percent = (part, whole) => whole ? `${Math.round(part / whole * 100)}%` : "-";
 
     async function pdf(title, subtitle, head, body) {
+        // head is null when the caller draws its own tables: body is then a function.
         const doc = new window.jspdf.jsPDF({ unit: "mm", format: "a4" });
-        const width = 180 / head.reduce((sum, c) => sum + c[1], 0);
+        const width = head ? 180 / head.reduce((sum, c) => sum + c[1], 0) : 0;
         let y = 56;
         const line = (cells, bold) => {
             doc.setFont("helvetica", bold ? "bold" : "normal").setFontSize(8.5);
@@ -79,9 +102,11 @@
         const lines = doc.splitTextToSize(subtitle, 175);
         doc.text(lines, 105, y + 6, { align: "center" });
         y += 12 + lines.length * 4.5;
-        line(head.map(c => c[0]), true);
-        doc.line(15, y - 4, 195, y - 4);
-        body.forEach(row => line(row.cells || row, row.bold));
+        if (head) {
+            line(head.map(c => c[0]), true);
+            doc.line(15, y - 4, 195, y - 4);
+            body.forEach(row => line(row.cells || row, row.bold));
+        } else body(doc);
 
         const { PDFDocument } = window.PDFLib;
         const template = await PDFDocument.load(await (await fetch("templates/office-survey-report-template.pdf")).arrayBuffer());
@@ -101,14 +126,68 @@
         setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
-    function summaryPdf(people, subtitle) {
-        const rows = byProgram(people);
-        const total = { program: "TOTAL", alumni: 0, submitted: 0, employed: 0, government: 0, private: 0 };
-        rows.forEach(r => Object.keys(total).slice(1).forEach(k => { total[k] += r[k]; }));
-        const cells = r => [r.program, r.alumni, r.submitted, r.employed, r.government, r.private, percent(r.employed, r.submitted)];
-        return pdf("ALUMNI EMPLOYABILITY REPORT", subtitle,
-            [["Program", 6], ["Alumni", 1.3], ["Submitted", 1.6], ["Employed", 1.6], ["Gov't", 1.1], ["Private", 1.3], ["Rate", 1]],
-            [...rows.map(cells), { cells: cells(total), bold: true }]);
+    const items = [["Total Number of Graduates", "graduates"], ["No. of Alumni Responses", "numberGraduates"],
+        ["Alumni Not Yet Responded", "notResponded"], ["Employed", "employed"], ["Self-Employed", "selfEmployed"],
+        ["Further Studies", "furtherStudies"], ["Seeking Employment", "seekingEmployment"],
+        ["Not Seeking Employment", "notSeekingEmployment"], ["Employment Related to Degree", "employmentRelatedDegree"],
+        ["Public / Government", "publicEmployed"], ["Private", "privateEmployed"], ["Other Status", "otherEmploymentStatusCount"],
+        ["Employability Rate (%)", "rate"]];
+
+    // One column per program and batch, with the same labels and formula as the Computed Employability Data form.
+    function summaryColumns(people, f) {
+        const groups = new Map();
+        const add = (unit, program, year) => {
+            const key = totalKey(unit, program, year);
+            if (!groups.has(key)) groups.set(key, { key, unit, program, year, records: [] });
+            return groups.get(key);
+        };
+        people.forEach(p => {
+            const group = add(p.delivery_unit, p.program, p.graduation_year);
+            if (p.report) group.records.push(p.report.answers);
+        });
+        // A batch with a saved total but no registered alumni still counts.
+        const narrowed = f.status || f.year || f.month !== "";
+        if (!narrowed) Object.keys(totals).forEach(key => {
+            const [unit, program, year] = key.split("|");
+            if (totals[key] && (!f.unit || unit === f.unit) && (!f.program || program === f.program) && (!f.batch || year === f.batch)) {
+                add(unit, program, year);
+            }
+        });
+        const finish = (label, records, graduates) => {
+            const s = tallyEmployability(records);
+            return { label, records, graduates, values: { ...s,
+                graduates: graduates || "Not set",
+                notResponded: graduates ? Math.max(graduates - s.numberGraduates, 0) : "-",
+                rate: graduates && !f.status ? calculateEmployabilityRate(graduates, s.employed + s.selfEmployed).toFixed(2) : "-" } };
+        };
+        const columns = [...groups.values()]
+            .sort((a, b) => a.program.localeCompare(b.program) || a.year - b.year)
+            .map(g => finish(`${g.program}\nBatch ${g.year}`, g.records, totals[g.key] || 0));
+        if (columns.length > 1) {
+            const complete = columns.every(c => c.graduates);
+            columns.push(finish("TOTAL", columns.flatMap(c => c.records),
+                complete ? columns.reduce((sum, c) => sum + c.graduates, 0) : 0));
+        }
+        return columns;
+    }
+
+    function summaryPdf(people, subtitle, f) {
+        const columns = summaryColumns(people, f);
+        return pdf("ALUMNI EMPLOYABILITY REPORT", subtitle, null, doc => {
+            let y = 62 + doc.splitTextToSize(subtitle, 175).length * 4.5;
+            for (let i = 0; i < columns.length; i += 3) {
+                const group = columns.slice(i, i + 3);
+                if (i && y > 160) { doc.addPage(); y = 56; }
+                doc.autoTable({
+                    head: [["Computed Employability Data", ...group.map(c => c.label)]],
+                    body: items.map(([label, name]) => [label, ...group.map(c => c.values[name])]),
+                    startY: y, theme: "grid", margin: { left: 15, right: 15, top: 56, bottom: 40 },
+                    styles: { fontSize: 8, cellPadding: 1.4 }, columnStyles: { 0: { cellWidth: 55 } },
+                    headStyles: { fillColor: [112, 11, 16], textColor: 255 }
+                });
+                y = doc.lastAutoTable.finalY + 8;
+            }
+        });
     }
 
     function informationPdf(people, subtitle) {
@@ -131,7 +210,7 @@
         heading ? heading.after(card) : page.prepend(card);
         const body = card.querySelector(".card-body");
         let people;
-        try { people = await load(); } catch (error) { body.textContent = error.message; return; }
+        try { people = await load(); await loadTotals(); } catch (error) { body.textContent = error.message; return; }
 
         const unique = key => [...new Set(people.map(p => String(p[key])))].sort();
         const select = (name, label, items, all) => `<label>${label}<select name="${name}">${all === null ? "" : `<option value="">${all}</option>`}${
@@ -177,7 +256,7 @@
                 (f.year || f.month !== "") && `Reports of ${f.month === "" ? "" : months[f.month]} ${f.year}`.trim(),
                 value("status") && card.elements.status.selectedOptions[0].textContent].filter(Boolean).join(" | ");
             try {
-                await (type === "summary" ? summaryPdf : informationPdf)(chosen, subtitle);
+                await (type === "summary" ? summaryPdf : informationPdf)(chosen, subtitle, f);
             } catch (error) {
                 console.error(error);
                 showNotification("Report Not Generated", error.message, "error");
@@ -194,5 +273,5 @@
         document.querySelectorAll(`.sidebar-link[data-page="${id}"]`).forEach(link => { link.onclick = () => mount(page); });
     }
 
-    window.AlumniReport = Object.freeze({ staff });
+    window.AlumniReport = Object.freeze({ staff, saveTotal });
 })();
