@@ -7514,6 +7514,23 @@ function populateHeadEmployability() {
         }
     );
 
+    // Batches whose graduates were entered by a coordinator, even with no answers yet.
+    const graduateTotals = getProgramGraduateTotals();
+
+    Object.keys(graduateTotals).forEach(key => {
+        const [deliveryUnit, program, year] = key.split("|||");
+
+        if (
+            graduateTotals[key] && !grouped.has(key) &&
+            (!selectedYear || year === String(selectedYear)) &&
+            (!selectedUnit || deliveryUnit === selectedUnit) &&
+            (!selectedProgram || program === selectedProgram)
+        ) {
+            grouped.set(key, { deliveryUnit, program, year: Number(year) });
+        }
+    });
+
+
     const summaries =
         [...grouped.values()]
             .sort(
@@ -7580,6 +7597,15 @@ function populateHeadEmployability() {
                 item.year
             );
 
+        const graduates = Number(graduateTotals[
+            getProgramGraduateTotalKey(item.deliveryUnit, item.program, item.year)
+        ]) || 0;
+
+        const rate = graduates
+            ? `${calculateEmployabilityRate(graduates, summary.employed + summary.selfEmployed).toFixed(2)}%`
+            : "-";
+
+
         const finalized =
             submissions.find(
                 submission =>
@@ -7619,7 +7645,7 @@ function populateHeadEmployability() {
                 </td>
 
 <td>
-                    ${summary.numberGraduates}
+                    ${graduates || "Not set"}
                 </td>
 
 <td>
@@ -7651,9 +7677,7 @@ function populateHeadEmployability() {
                 </td>
 
 <td>
-                    ${summary.employabilityRate.toFixed(
-            2
-        )}%
+                    ${rate}
                 </td>
 
 <td>

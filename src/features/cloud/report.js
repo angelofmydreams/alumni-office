@@ -232,7 +232,7 @@
         head && heading ? heading.after(card) : page.append(card);
         const body = card.querySelector(".card-body");
         let people;
-        try { people = await load(); await loadTotals(); } catch (error) { body.textContent = error.message; return; }
+        try { people = await load(); await loadTotals(); if (head) populateHeadEmployability(); } catch (error) { body.textContent = error.message; return; }
 
         // Programs and batches with a saved total can be chosen even before anyone registers.
         const saved = Object.keys(totals).map(id => id.split("|||")).filter(([unit]) => head || unit === currentUser.deliveryUnit);
