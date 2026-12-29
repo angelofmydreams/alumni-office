@@ -206,7 +206,7 @@
             configureUserInterface();
             updateCounts();
             await AlumniMore.staff();
-            AlumniReport.staff();
+            AlumniMonitor.staff();
             AlumniUpdates.staff();
             showNotification("Welcome", `Signed in as ${staff.full_name}.`, "success");
             return true;

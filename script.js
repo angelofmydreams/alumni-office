@@ -464,48 +464,6 @@ function populateMonitoringMatrix() {
             unit => {
 
                 /* =========================================
-                                   EMPLOYABILITY PROGRESS
-                                ========================================= */
-
-                const employabilityProgress =
-                    getEmployabilityProgramProgress(
-                        unit.name,
-                        selectedYear
-                    );
-
-                let employabilityStatus =
-                    "Pending";
-
-                let employabilityClass =
-                    "status-pending";
-
-                if (
-                    employabilityProgress
-                        .isComplete
-                ) {
-
-                    employabilityStatus =
-                        "Submitted";
-
-                    employabilityClass =
-                        "status-submitted";
-
-                }
-
-                else if (
-                    employabilityProgress
-                        .submittedCount > 0
-                ) {
-
-                    employabilityStatus =
-                        "In Progress";
-
-                    employabilityClass =
-                        "status-partial";
-
-                }
-
-                /* =========================================
                                    ALUMNI ENGAGEMENT
                                 ========================================= */
 
@@ -537,41 +495,9 @@ function populateMonitoringMatrix() {
                                    OVERALL STATUS
                                 ========================================= */
 
-                let overallStatus =
-                    "Pending";
+                const overallStatus = engagementSubmitted ? "Complete" : "Pending";
+                const overallClass = engagementSubmitted ? "status-submitted" : "status-pending";
 
-                let overallClass =
-                    "status-pending";
-
-                if (
-                    employabilityProgress
-                        .isComplete &&
-
-                    engagementSubmitted
-                ) {
-
-                    overallStatus =
-                        "Complete";
-
-                    overallClass =
-                        "status-submitted";
-
-                }
-
-                else if (
-                    employabilityProgress
-                        .submittedCount > 0 ||
-
-                    engagementSubmitted
-                ) {
-
-                    overallStatus =
-                        "Partial";
-
-                    overallClass =
-                        "status-partial";
-
-                }
 
                 /* =========================================
                                    TABLE ROW
@@ -609,59 +535,18 @@ ${selectedYear
 <!-- EMPLOYABILITY -->
 
 <td>
-
-<div class="monitoring-status-cell">
-
-<span
-                                    class="
-                                        status-badge
-                                        ${employabilityClass}
-                                    "
-                                >
-                                    ${employabilityStatus}
-                                </span>
-
-<small class="program-progress-text">
-
-${employabilityProgress
-                        .submittedCount
-                    }
-
-/
-
-${employabilityProgress
-                        .totalPrograms
-                    }
-
-programs submitted
-
-</small>
-
-<button
-                                    type="button"
-                                    class="
-                                        btn
-                                        btn-outline
-                                        btn-sm
-                                        employability-progress-btn
-                                    "
-                                    data-unit="${escapeHTML(
-                        unit.name
-                    )}"
-                                    data-year="${escapeHTML(
-                        selectedYear
-                    )}"
-                                >
-
-<i class="fa-solid fa-list-check"></i>
-
-View Programs
-
-</button>
-
-</div>
-
+    <div class="monitoring-status-cell">
+        <span class="status-badge status-partial">Ongoing</span>
+        <small class="program-progress-text">
+            ${window.AlumniMonitor?.progress(unit.name).answered || 0} of ${window.AlumniMonitor?.progress(unit.name).alumni || 0} alumni answered
+        </small>
+        <button type="button" class="btn btn-outline btn-sm employability-progress-btn" data-unit="${escapeHTML(unit.name)}">
+            <i class="fa-solid fa-list-check"></i>
+            View
+        </button>
+    </div>
 </td>
+
 
 <!-- ALUMNI ENGAGEMENT -->
 
@@ -719,17 +604,7 @@ ${engagementSubmitted
         .forEach(
             button => {
 
-                button.addEventListener(
-                    "click",
-                    () => {
-
-                        openEmployabilityProgressModal(
-                            button.dataset.unit,
-                            button.dataset.year
-                        );
-
-                    }
-                );
+                button.addEventListener("click", () => window.AlumniMonitor?.open(button.dataset.unit));
 
             }
         );

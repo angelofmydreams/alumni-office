@@ -69,6 +69,7 @@
         home.querySelector(".returned")?.remove();
         const returned = documents.filter(d => d.status === "Returned" && d.deliveryUnit === currentUser.deliveryUnit);
         if (!returned.length) return;
+<<<<<<< Updated upstream
         const box = node(`<details class="new-documents returned"><summary><span class="new-count">${returned.length}</span><span><strong>Returned for compliance</strong><small>Fix and resubmit</small></span></summary></details>`);
         returned.forEach(item => {
             const row = node(`<form class="returned-row"><strong>${esc(item.documentName)}</strong>
@@ -78,6 +79,23 @@
                 <button type="button" class="btn btn-outline btn-sm view-returned">View document</button>
                 <label>Corrected file</label>
                 <input type="file" accept=".pdf,.jpg,.jpeg,.png,.docx,.xlsx" required><button type="submit" class="btn btn-primary btn-sm">Resubmit</button></form>`);
+=======
+        const box = node(`<details class="new-documents returned"><summary><span class="new-count">${returned.length}</span>
+            <span><strong>Returned for compliance</strong><small>Open to see the remarks and resubmit</small></span></summary></details>`);
+        returned.forEach(item => {
+            const details = [["Type", item.type], ["Delivery Unit", item.deliveryUnit], ["Program", item.program], ["Year", item.year],
+                ["Description", item.description], ["Submitted by", item.submittedBy],
+                ["Date submitted", item.dateSubmitted && formatDate(item.dateSubmitted)], ["Reviewed by", item.reviewedBy], ["File name", item.fileName]]
+                .filter(([, value]) => value).map(([label, value]) => `<div><dt>${label}</dt><dd>${esc(value)}</dd></div>`).join("");
+            const row = node(`<form class="returned-row"><strong>${esc(item.documentName)}</strong>
+                <div class="returned-remarks"><b>Remarks from the Head</b><span>${esc(item.headReply)}</span></div>
+                <dl class="review-details">${details}</dl>
+                ${item.fileUrl ? `<a class="btn btn-outline btn-sm" target="_blank" rel="noopener" download="${esc(item.fileName || item.documentName)}">View the submitted file</a>` : "<small>No file preview available.</small>"}
+                <label>Corrected file<input type="file" accept=".pdf,.jpg,.jpeg,.png,.docx,.xlsx" required></label>
+                <button type="submit" class="btn btn-primary btn-sm">Resubmit</button></form>`);
+            const link = row.querySelector("a");
+            if (link) link.href = item.fileUrl;
+>>>>>>> Stashed changes
             row.addEventListener("submit", event => {
                 event.preventDefault();
                 const file = row.querySelector("input").files[0];

@@ -257,11 +257,7 @@ function populateHeadDashboard() {
 
     setText(
         "employabilitySubmissions",
-        submissions.filter(
-            item =>
-                item.type ===
-                "Employability"
-        ).length
+        window.AlumniMonitor?.answered() || 0
     );
 
     setText(
