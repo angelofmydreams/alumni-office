@@ -1,17 +1,52 @@
 /* Privacy notice (draft for the Data Protection Officer) and the Head's backup download. */
 (function () {
     const db = window.AlumniCloud;
-    const contact = "alumniaffairs.ucn.edu.ph for your concern";
-    const retention = "Kept for the office's records.";
+    const contact = "alumniaffairs@ucn.edu.ph";
+    /* A string is a paragraph; an array is a bulleted list. */
     const notice = [
+        ["", "This notice explains how the Alumni Affairs Office handles your personal information in this system, in line with Republic Act No. 10173 (Data Privacy Act of 2012)."],
         ["Who collects your data", "The Alumni Affairs Office of the University of Camarines Norte."],
-        ["What we collect", "Name, birth date, sex, contact number, email, address, academic details, proof of graduation, employment information and survey answers."],
-        ["Why", "To verify alumni, monitor employability, prepare institutional reports and send alumni announcements."],
-        ["Who can see it", "The Alumni Affairs Head and the Coordinator of your college. Reports for others use totals only."],
-        ["Where it is stored", "On Supabase cloud servers in Singapore. If email notices are on, your email address passes through the email provider."],
-        ["How long", retention],
-        ["Your rights", `Under Republic Act No. 10173 you may ask to see, correct or delete your data, object to its use, or complain to the National Privacy Commission. Contact ${contact}.`]
+        ["What we collect", [
+            "Identity: name, birth date, age and sex",
+            "Contact details: email address, contact number and home address",
+            "Academic details: student number (if available), college, degree program and year graduated",
+            "Proof of graduation, if you attach one",
+            "Employment information from your employability report",
+            "Office Survey Form: your ratings, comments, transaction duration and the basic information you enter",
+            "Account records: your registration status and the changes made to your reports"
+        ]],
+        ["Why we collect it", [
+            "To confirm that you are a graduate before giving you an account",
+            "To monitor the employment of graduates per program, college and batch",
+            "To prepare institutional reports, including for quality assurance and accreditation",
+            "To send you account notices, verification codes and alumni announcements",
+            "To improve the services of the office using survey feedback"
+        ]],
+        ["Who can see it", [
+            "You, for your own records",
+            "The Alumni Affairs Head",
+            "The Coordinator of your college"
+        ]],
+        ["Sharing", "Your data is not sold. Summary reports show totals and rates. Downloaded lists with names are for the authorized office staff only."],
+        ["Where it is stored", "On Supabase cloud servers in Singapore. Verification codes and notices are sent through the office's email service (Google), so your email address and the message pass through it."],
+        ["How it is protected", "Access needs a password, and each staff account sees only what its role allows. Keep your password and codes to yourself, and log out on shared computers."],
+        ["How long we keep it", "As part of the office's alumni records, for as long as they are needed for the purposes above. You may ask us to delete your data."],
+        ["Your rights", [
+            "Be informed about how your data is used",
+            "Ask for a copy of your data",
+            "Ask to correct wrong or outdated data",
+            "Object to its use, or ask to delete or block it",
+            "File a complaint with the National Privacy Commission"
+        ]],
+        ["Contact us", `For any concern or request about your data, email the Alumni Affairs Office at ${contact}.`]
     ];
+
+    function body() {
+        const escape = AlumniHtml.escape;
+        return notice.map(([title, content]) => (title ? `<h4>${title}</h4>` : "") + (Array.isArray(content)
+            ? `<ul>${content.map(item => `<li>${escape(item)}</li>`).join("")}</ul>`
+            : `<p>${escape(content)}</p>`)).join("");
+    }
 
     function show() {
         const modal = document.createElement("div");
@@ -20,7 +55,7 @@
         modal.setAttribute("aria-label", "Privacy notice");
         modal.innerHTML = `<div class="modal-content privacy"><div class="modal-header"><h2>Privacy Notice</h2>
             <button type="button" class="modal-close" aria-label="Close">&times;</button></div>
-            <div class="modal-body">${notice.map(([title, text]) => `<h4>${title}</h4><p>${AlumniHtml.escape(text)}</p>`).join("")}</div></div>`;
+            <div class="modal-body">${body()}</div></div>`;
         modal.querySelector(".modal-close").addEventListener("click", () => modal.remove());
         document.body.append(modal);
     }
