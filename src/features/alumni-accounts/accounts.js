@@ -536,8 +536,12 @@
     }
 
     async function restore() {
-        const { data } = await db.auth.getSession();
-        if (data.session) await enter(data.session.user);
+        try {
+            const { data } = await db.auth.getSession();
+            if (data.session) await enter(data.session.user);
+        } finally {
+            document.dispatchEvent(new Event("alumni:restored"));
+        }
     }
 
     /* ---------- Staff review (Head and Coordinator) ---------- */
